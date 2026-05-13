@@ -1,0 +1,18 @@
+All terminals first opened in project directory:
+
+Terminal 1:
+.venv\Scripts\activate
+python ml_service\app.py
+
+Terminal 2:
+bundle exec rails server -b 0.0.0.0 -p 3000
+
+Terminal 3:
+.venv\Scripts\activate
+cd monitoring_agent
+python agent.py
+
+
+
+To open in browser, go to:
+http://localhost:3000/
