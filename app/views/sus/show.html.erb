@@ -1,0 +1,40 @@
+<% content_for :title, "SUS Results" %>
+
+<div style="max-width:600px;">
+  <h2 style="margin:0 0 1.5rem;font-size:1.5rem;font-weight:700;">📋 SUS Results</h2>
+
+  <% if @sus %>
+    <div class="card" style="margin-bottom:1.5rem;text-align:center;">
+      <div style="font-size:4rem;font-weight:800;color:var(--mp-primary);line-height:1;">
+        <%= @sus.total_score.round(1) %>
+      </div>
+      <div style="font-size:1rem;font-weight:600;margin-top:0.5rem;"><%= @sus.usability_grade %></div>
+      <div style="font-size:0.8rem;color:var(--mp-text-muted);margin-top:0.25rem;">
+        Completed <%= @sus.completed_at.strftime("%d %b %Y") %>
+      </div>
+
+      <div class="progress-bar" style="margin:1.25rem auto;max-width:300px;height:12px;">
+        <div class="progress-fill" style="width:<%= @sus.total_score %>%;background:<%=
+          @sus.total_score >= 80 ? 'var(--mp-success)' : @sus.total_score >= 60 ? 'var(--mp-warning)' : 'var(--mp-danger)'
+        %>;"></div>
+      </div>
+      <div style="font-size:0.75rem;color:var(--mp-text-muted);">
+        Score range: 0–100 · Industry average: 68 · Good: ≥70 · Excellent: ≥85
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="section-title">Question Breakdown</div>
+      <% SusResponse::SUS_QUESTIONS.each_with_index do |q, i| %>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0;border-bottom:<%= i < 9 ? '1px solid var(--mp-border)' : 'none' %>;">
+          <div style="font-size:0.8rem;color:var(--mp-text-muted);flex:1;margin-right:1rem;">
+            <strong>Q<%= i+1 %>.</strong> <%= truncate(q, length: 60) %>
+          </div>
+          <span class="badge badge-indigo"><%= @sus.send("q#{i+1}") %>/5</span>
+        </div>
+      <% end %>
+    </div>
+
+    <%= link_to "Retake SUS", sus_new_path, class: "btn btn-ghost" %>
+  <% end %>
+</div>

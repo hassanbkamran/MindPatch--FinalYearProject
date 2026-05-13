@@ -1,0 +1,22 @@
+# MindPatch Python requirements
+# Python 3.11+ recommended
+
+# Flask ML service
+Flask==3.1.3
+flask-cors==6.0.2
+requests==2.32.3
+
+# ML pipeline / prediction
+joblib==1.5.3
+numpy==2.4.4
+pandas==3.0.3
+scikit-learn==1.8.0
+
+# ML evaluation / plots
+matplotlib==3.8.4
+
+# Windows desktop monitoring agent
+pynput==1.7.7
+psutil==6.1.0
+plyer==2.1.0
+PyGetWindow==0.0.9

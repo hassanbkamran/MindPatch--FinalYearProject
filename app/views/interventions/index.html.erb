@@ -1,0 +1,37 @@
+<% content_for :title, "Interventions – MindPatch" %>
+
+<div style="margin-bottom:1.5rem;">
+  <h2 style="margin:0;font-size:1.5rem;font-weight:700;">Micro-Recovery Interventions</h2>
+  <p style="margin:0.25rem 0 0;color:var(--mp-text-muted);font-size:0.875rem;">
+    20–60 second evidence-based recovery exercises delivered on cognitive overload detection
+  </p>
+</div>
+
+<% category_labels = { "breathing" => "💨 Breathing", "posture" => "🪑 Posture", "meditation" => "🧘 Meditation", "focus_music" => "🎵 Focus Music", "mindfulness" => "🌿 Mindfulness" } %>
+
+<% @by_category.each do |category, items| %>
+  <div style="margin-bottom:1.5rem;">
+    <div class="section-title"><%= category_labels[category] || category.humanize %></div>
+    <div class="grid-3">
+      <% items.each do |iv| %>
+        <div class="card card-sm" style="border-left:3px solid var(--mp-primary);">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.5rem;">
+            <div style="font-weight:600;font-size:0.9rem;"><%= iv.title %></div>
+            <span class="badge badge-indigo"><%= iv.duration_label %></span>
+          </div>
+          <p style="font-size:0.8rem;color:var(--mp-text-muted);margin:0 0 0.75rem;line-height:1.5;">
+            <%= truncate(iv.description, length: 120) %>
+          </p>
+          <%= link_to "View →", intervention_path(iv), class: "btn btn-ghost", style: "font-size:0.8rem;padding:0.3rem 0.7rem;" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
+<% if @interventions.empty? %>
+  <div class="card" style="text-align:center;padding:3rem;">
+    <p style="color:var(--mp-text-muted);">No interventions loaded yet.</p>
+    <p style="color:var(--mp-text-muted);font-size:0.875rem;">Run <code>rails db:seed</code> to populate the library.</p>
+  </div>
+<% end %>

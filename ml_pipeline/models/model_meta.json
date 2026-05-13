@@ -1,0 +1,33 @@
+{
+  "engine": "MindPatch RandomForest v1",
+  "f1_weighted": 0.9939,
+  "accuracy": 0.9939,
+  "cv_f1_mean": 0.9924,
+  "cv_f1_std": 0.0023,
+  "features": [
+    "typing_rate_wpm",
+    "backspace_ratio",
+    "inter_key_interval_ms",
+    "app_switches_per_hour",
+    "ide_focus_ratio",
+    "session_duration_minutes",
+    "context_switches_per_hour",
+    "calendar_meetings_today",
+    "time_since_break_minutes",
+    "hour_of_day",
+    "day_of_week",
+    "scroll_speed_norm",
+    "mouse_velocity_norm",
+    "notification_dismissals",
+    "workload_index",
+    "fatigue_score"
+  ],
+  "labels": [
+    "Normal",
+    "Elevated",
+    "Overload"
+  ],
+  "n_train": 7200,
+  "n_test": 1800,
+  "trained_at": "2026-03-16T19:05:47Z"
+}

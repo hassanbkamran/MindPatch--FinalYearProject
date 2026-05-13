@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= content_for(:title) || "MindPatch" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= yield :head %>
+    <link rel="icon" href="/icon.png" type="image/png">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+    <style>
+      :root {
+        --mp-primary: #6366f1;
+        --mp-primary-dark: #4f46e5;
+        --mp-success: #10b981;
+        --mp-warning: #f59e0b;
+        --mp-danger: #ef4444;
+        --mp-surface: #0f172a;
+        --mp-surface-2: #1e293b;
+        --mp-surface-3: #334155;
+        --mp-text: #f1f5f9;
+        --mp-text-muted: #94a3b8;
+        --mp-border: #334155;
+      }
+      * { box-sizing: border-box; }
+      body {
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        background: var(--mp-surface);
+        color: var(--mp-text);
+        margin: 0;
+        min-height: 100vh;
+      }
+      .mp-nav {
+        background: var(--mp-surface-2);
+        border-bottom: 1px solid var(--mp-border);
+        padding: 0 1.5rem;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        z-index: 100;
+      }
+      .mp-nav .brand {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--mp-primary);
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .mp-nav .brand span { color: var(--mp-text); }
+      .mp-nav nav a {
+        color: var(--mp-text-muted);
+        text-decoration: none;
+        font-size: 0.875rem;
+        padding: 0.4rem 0.75rem;
+        border-radius: 6px;
+        transition: all .15s;
+      }
+      .mp-nav nav a:hover, .mp-nav nav a.active {
+        color: var(--mp-text);
+        background: var(--mp-surface-3);
+      }
+      .mp-main { padding: 80px 1.5rem 2rem; max-width: 1200px; margin: 0 auto; }
+      .card {
+        background: var(--mp-surface-2);
+        border: 1px solid var(--mp-border);
+        border-radius: 12px;
+        padding: 1.5rem;
+      }
+      .card-sm { padding: 1rem; border-radius: 8px; }
+      .badge {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+      .badge-green  { background: #064e3b; color: #34d399; }
+      .badge-yellow { background: #451a03; color: #fbbf24; }
+      .badge-red    { background: #450a0a; color: #f87171; }
+      .badge-gray   { background: #1e293b; color: #94a3b8; }
+      .badge-indigo { background: #1e1b4b; color: #a5b4fc; }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.5rem 1.2rem;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        border: none;
+        text-decoration: none;
+        transition: all .15s;
+      }
+      .btn-primary { background: var(--mp-primary); color: #fff; }
+      .btn-primary:hover { background: var(--mp-primary-dark); }
+      .btn-ghost { background: transparent; color: var(--mp-text-muted); border: 1px solid var(--mp-border); }
+      .btn-ghost:hover { background: var(--mp-surface-3); color: var(--mp-text); }
+      .btn-danger { background: var(--mp-danger); color: #fff; }
+      .btn-success { background: var(--mp-success); color: #fff; }
+      .form-field label {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--mp-text-muted);
+        margin-bottom: 0.35rem;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+      }
+      .form-field input,
+      .form-field select,
+      .form-field textarea {
+        width: 100%;
+        background: var(--mp-surface-3);
+        border: 1px solid var(--mp-border);
+        border-radius: 8px;
+        padding: 0.6rem 0.9rem;
+        color: var(--mp-text);
+        font-size: 0.9rem;
+        outline: none;
+        transition: border-color .15s;
+      }
+      .form-field input:focus,
+      .form-field select:focus,
+      .form-field textarea:focus {
+        border-color: var(--mp-primary);
+      }
+      .flash-notice {
+        background: #064e3b;
+        border: 1px solid #065f46;
+        color: #6ee7b7;
+        padding: 0.75rem 1.25rem;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        font-size: 0.875rem;
+      }
+      .flash-alert {
+        background: #450a0a;
+        border: 1px solid #7f1d1d;
+        color: #fca5a5;
+        padding: 0.75rem 1.25rem;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        font-size: 0.875rem;
+      }
+      .stat-card {
+        background: var(--mp-surface-2);
+        border: 1px solid var(--mp-border);
+        border-radius: 12px;
+        padding: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+      .stat-value { font-size: 2rem; font-weight: 700; }
+      .stat-label { font-size: 0.75rem; color: var(--mp-text-muted); text-transform: uppercase; letter-spacing: .05em; }
+      .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; }
+      .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; }
+      .grid-2 { display: grid; grid-template-columns: repeat(2,1fr); gap: 1rem; }
+      @media(max-width:768px) { .grid-4,.grid-3,.grid-2 { grid-template-columns:1fr; } }
+      .section-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--mp-text-muted);
+        text-transform: uppercase;
+        letter-spacing: .08em;
+        margin: 0 0 1rem;
+      }
+      .overload-pulse {
+        animation: pulse 1.5s infinite;
+      }
+      @keyframes pulse {
+        0%,100% { opacity: 1; }
+        50% { opacity: 0.5; }
+      }
+      .progress-bar {
+        width: 100%;
+        height: 6px;
+        background: var(--mp-surface-3);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        border-radius: 999px;
+        transition: width .4s ease;
+      }
+      table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+      th { text-align: left; padding: 0.5rem 0.75rem; color: var(--mp-text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: .05em; border-bottom: 1px solid var(--mp-border); }
+      td { padding: 0.75rem; border-bottom: 1px solid var(--mp-border); }
+      tr:last-child td { border-bottom: none; }
+      tr:hover td { background: rgba(255,255,255,.02); }
+    </style>
+  </head>
+  <body>
+    <% if logged_in? %>
+    <header class="mp-nav">
+      <a href="<%= dashboard_index_path %>" class="brand">
+        🧠 <span>Mind</span>Patch
+      </a>
+      <nav style="display:flex;gap:0.25rem;align-items:center;">
+        <%= link_to "Dashboard",    dashboard_index_path,  class: "#{controller_name == 'dashboard' ? 'active' : ''}" %>
+        <%= link_to "Monitor",      monitoring_index_path, class: "#{controller_name == 'monitoring' ? 'active' : ''}" %>
+        <%= link_to "Sessions",     work_sessions_path,    class: "#{controller_name == 'work_sessions' ? 'active' : ''}" %>
+        <%= link_to "Interventions",interventions_path,    class: "#{controller_name == 'interventions' ? 'active' : ''}" %>
+        <%= link_to "EMA",          ema_index_path,        class: "#{controller_name == 'ema' ? 'active' : ''}" %>
+        <%= link_to "SUS",          sus_show_path,         class: "#{controller_name == 'sus' ? 'active' : ''}" %>
+        <%= link_to "⚙ Profile",    user_show_path,        class: "#{controller_name == 'users' ? 'active' : ''}" %>
+      </nav>
+    </header>
+    <% end %>
+
+    <main class="mp-main">
+      <% if notice.present? %>
+        <div class="flash-notice"><%= notice %></div>
+      <% end %>
+      <% if alert.present? %>
+        <div class="flash-alert"><%= alert %></div>
+      <% end %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

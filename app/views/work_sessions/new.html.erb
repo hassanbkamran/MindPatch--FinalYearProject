@@ -1,0 +1,22 @@
+<% content_for :title, "New Session" %>
+
+<div style="max-width:480px;">
+  <h2 style="margin:0 0 1.5rem;font-size:1.5rem;font-weight:700;">Start Work Session</h2>
+  <div class="card">
+    <%= form_with url: work_sessions_path, method: :post, local: true do |f| %>
+      <div class="form-field" style="margin-bottom:1.5rem;">
+        <label>Session Notes (optional)</label>
+        <textarea name="work_session[notes]" rows="3" placeholder="What are you working on today?" style="width:100%;background:var(--mp-surface-3);border:1px solid var(--mp-border);border-radius:8px;padding:0.6rem 0.9rem;color:var(--mp-text);font-size:0.9rem;outline:none;resize:vertical;"></textarea>
+      </div>
+      <div style="background:var(--mp-surface-3);border-radius:8px;padding:1rem;margin-bottom:1.5rem;font-size:0.8rem;color:var(--mp-text-muted);">
+        <div style="font-weight:600;color:var(--mp-text);margin-bottom:0.5rem;">What MindPatch monitors:</div>
+        <div>• Typing cadence &amp; backspace frequency</div>
+        <div>• Application switching rate</div>
+        <div>• IDE focus time ratio</div>
+        <div>• Session duration &amp; break intervals</div>
+        <div style="margin-top:0.5rem;color:var(--mp-success);">✓ No content is recorded — privacy first</div>
+      </div>
+      <%= f.submit "Start Session →", class: "btn btn-primary", style: "width:100%;justify-content:center;padding:0.75rem;" %>
+    <% end %>
+  </div>
+</div>

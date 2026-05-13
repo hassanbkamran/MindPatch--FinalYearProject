@@ -1,0 +1,23 @@
+services:
+  flask:
+    build:
+      context: .
+      dockerfile: ml_service/Dockerfile
+    ports:
+      - "5001:5001"
+    volumes:
+      - ./ml_pipeline/models:/app/models:ro
+
+  rails:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      ML_SERVICE_URL: http://flask:5001
+      AGENT_API_TOKEN: mindpatch-agent
+      RAILS_ENV: development
+    volumes:
+      - ./storage:/rails/storage
+    depends_on:
+      - flask
+    command: bash -c "bin/rails db:migrate && bin/rails server -b 0.0.0.0"

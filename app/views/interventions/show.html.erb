@@ -1,0 +1,61 @@
+<% content_for :title, @intervention.title %>
+
+<div style="max-width:640px;">
+  <%= link_to "← Back to Library", interventions_path, class: "btn btn-ghost", style: "margin-bottom:1.5rem;display:inline-flex;" %>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem;">
+      <div>
+        <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mp-text-muted);margin-bottom:0.25rem;">
+          <%= @intervention.category.humanize %>
+        </div>
+        <h1 style="margin:0;font-size:1.4rem;font-weight:800;"><%= @intervention.title %></h1>
+      </div>
+      <span class="badge badge-indigo" style="font-size:0.85rem;padding:4px 14px;"><%= @intervention.duration_label %></span>
+    </div>
+
+    <div id="timer-display" style="text-align:center;padding:1.5rem;background:var(--mp-surface-3);border-radius:12px;margin-bottom:1.5rem;">
+      <div style="font-size:4rem;font-weight:800;color:var(--mp-primary);" id="timer-count">
+        <%= @intervention.duration_seconds %>
+      </div>
+      <div style="color:var(--mp-text-muted);font-size:0.875rem;">seconds remaining</div>
+    </div>
+
+    <p style="font-size:0.95rem;line-height:1.8;color:var(--mp-text-muted);margin-bottom:1.5rem;">
+      <%= @intervention.description %>
+    </p>
+
+    <div style="display:flex;gap:0.75rem;">
+      <button onclick="startTimer(<%= @intervention.duration_seconds %>)" class="btn btn-primary" id="start-btn">
+        ▶ Start Timer
+      </button>
+      <button onclick="resetTimer(<%= @intervention.duration_seconds %>)" class="btn btn-ghost" id="reset-btn">
+        ↺ Reset
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+let timerInterval = null;
+
+function startTimer(secs) {
+  let remaining = secs;
+  document.getElementById("start-btn").disabled = true;
+  timerInterval = setInterval(() => {
+    remaining--;
+    document.getElementById("timer-count").textContent = remaining;
+    if (remaining <= 0) {
+      clearInterval(timerInterval);
+      document.getElementById("timer-count").textContent = "✓";
+      document.getElementById("start-btn").disabled = false;
+    }
+  }, 1000);
+}
+
+function resetTimer(secs) {
+  clearInterval(timerInterval);
+  document.getElementById("timer-count").textContent = secs;
+  document.getElementById("start-btn").disabled = false;
+}
+</script>

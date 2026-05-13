@@ -1,0 +1,93 @@
+<% content_for :title, "Session Details" %>
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+  <div>
+    <h2 style="margin:0;font-size:1.5rem;font-weight:700;">Session</h2>
+    <p style="margin:0.25rem 0 0;color:var(--mp-text-muted);font-size:0.875rem;">
+      <%= @work_session.started_at.strftime("%A, %d %B %Y · %H:%M") %>
+    </p>
+  </div>
+  <div style="display:flex;gap:0.75rem;align-items:center;">
+    <span class="badge <%= @work_session.status == 'active' ? 'badge-green' : 'badge-gray' %>">
+      <%= @work_session.status.capitalize %>
+    </span>
+    <% if @work_session.status == "active" %>
+      <%= link_to "End Session", work_session_path(@work_session), data: { turbo_method: :delete, turbo_confirm: "End session?" }, class: "btn btn-danger" %>
+    <% end %>
+    <%= link_to "← All Sessions", work_sessions_path, class: "btn btn-ghost" %>
+  </div>
+</div>
+
+<div class="grid-4" style="margin-bottom:1.5rem;">
+  <div class="stat-card">
+    <div class="stat-label">Duration</div>
+    <div class="stat-value"><%= @work_session.duration_minutes %>m</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Events</div>
+    <div class="stat-value"><%= @events.count %></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Overload Events</div>
+    <div class="stat-value" style="color:var(--mp-danger);"><%= @work_session.overload_count %></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">EMA Check-ins</div>
+    <div class="stat-value" style="color:var(--mp-primary);"><%= @emas.count %></div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="section-title">Cognitive Events</div>
+    <% if @events.any? %>
+      <table>
+        <thead><tr><th>Time</th><th>Status</th><th>Confidence</th><th>Workload</th><th>Fatigue</th></tr></thead>
+        <tbody>
+          <% @events.each do |ev| %>
+            <tr>
+              <td style="font-size:0.8rem;color:var(--mp-text-muted);"><%= ev.triggered_at.strftime("%H:%M:%S") %></td>
+              <td><span class="badge badge-<%= ev.badge_color %>"><%= ev.label_name %></span></td>
+              <td><%= (ev.confidence * 100).round %>%</td>
+              <td>
+                <div class="progress-bar" style="width:60px;">
+                  <div class="progress-fill" style="width:<%= (ev.workload_index*100).round %>%;background:var(--mp-warning);"></div>
+                </div>
+              </td>
+              <td><%= (ev.fatigue_score * 100).round %>%</td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <div style="text-align:center;padding:1.5rem;color:var(--mp-text-muted);font-size:0.875rem;">No cognitive events recorded.</div>
+    <% end %>
+  </div>
+
+  <div class="card">
+    <div class="section-title">EMA Check-Ins</div>
+    <% if @emas.any? %>
+      <% @emas.each do |ema| %>
+        <div style="padding:0.75rem;background:var(--mp-surface-3);border-radius:8px;margin-bottom:0.5rem;">
+          <div style="font-size:0.75rem;color:var(--mp-text-muted);margin-bottom:0.5rem;">
+            <%= ema.recorded_at.strftime("%H:%M") %> · Wellbeing: <strong><%= ema.overall_wellbeing %>/7</strong>
+          </div>
+          <div style="display:flex;gap:1rem;font-size:0.8rem;">
+            <span>Focus: <strong><%= ema.focus_score %></strong></span>
+            <span>Stress: <strong><%= ema.stress_score %></strong></span>
+            <span>Fatigue: <strong><%= ema.fatigue_score %></strong></span>
+            <span>Productivity: <strong><%= ema.productivity_score %></strong></span>
+          </div>
+          <% if ema.notes.present? %>
+            <div style="margin-top:0.4rem;font-size:0.8rem;color:var(--mp-text-muted);"><%= ema.notes %></div>
+          <% end %>
+        </div>
+      <% end %>
+    <% else %>
+      <div style="text-align:center;padding:1.5rem;color:var(--mp-text-muted);font-size:0.875rem;">
+        No EMA entries for this session.
+        <%= link_to "Add one", ema_new_path, style: "color:var(--mp-primary);" %>
+      </div>
+    <% end %>
+  </div>
+</div>

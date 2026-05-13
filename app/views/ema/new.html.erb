@@ -1,0 +1,67 @@
+<% content_for :title, "EMA Check-In" %>
+
+<div style="max-width:600px;">
+  <h2 style="margin:0 0 0.5rem;font-size:1.5rem;font-weight:700;">📊 EMA Check-In</h2>
+  <p style="color:var(--mp-text-muted);margin-bottom:1.5rem;font-size:0.875rem;">
+    Ecological Momentary Assessment · Rate your current state (1 = very low, 7 = very high)
+  </p>
+
+  <div class="card">
+    <%= form_with url: ema_create_path, method: :post, local: true do |f| %>
+      <% if @ema.errors.any? %>
+        <div class="flash-alert">
+          <% @ema.errors.full_messages.each do |msg| %><div><%= msg %></div><% end %>
+        </div>
+      <% end %>
+
+      <% [
+        { field: :focus_score,       label: "Focus Level",       desc: "How well are you able to concentrate right now?",          color: "var(--mp-success)" },
+        { field: :stress_score,      label: "Stress Level",      desc: "How stressed or pressured do you feel?",                   color: "var(--mp-danger)" },
+        { field: :fatigue_score,     label: "Mental Fatigue",    desc: "How mentally tired do you feel?",                          color: "var(--mp-warning)" },
+        { field: :productivity_score,label: "Productivity",      desc: "How productive have you been in the last work block?",     color: "var(--mp-primary)" },
+      ].each do |q| %>
+        <div style="margin-bottom:1.5rem;">
+          <div style="font-weight:600;margin-bottom:0.25rem;"><%= q[:label] %></div>
+          <div style="font-size:0.8rem;color:var(--mp-text-muted);margin-bottom:0.75rem;"><%= q[:desc] %></div>
+          <div style="display:flex;gap:0.5rem;">
+            <% (1..7).each do |v| %>
+              <label style="flex:1;text-align:center;">
+                <%= f.radio_button q[:field], v, id: "#{q[:field]}_#{v}", style: "display:none;", class: "ema-radio" %>
+                <span class="ema-label" data-field="<%= q[:field] %>" data-value="<%= v %>"
+                  style="display:block;padding:0.6rem 0;background:var(--mp-surface-3);border:2px solid var(--mp-border);border-radius:8px;cursor:pointer;font-weight:600;font-size:0.9rem;transition:all .15s;">
+                  <%= v %>
+                </span>
+              </label>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+
+      <div class="form-field" style="margin-bottom:1.5rem;">
+        <%= f.label :notes, "Notes (optional)" %>
+        <%= f.text_area :notes, rows: 2, placeholder: "Anything else you'd like to note…" %>
+      </div>
+
+      <%= f.submit "Submit EMA →", class: "btn btn-primary", style: "width:100%;justify-content:center;padding:0.75rem;" %>
+    <% end %>
+  </div>
+</div>
+
+<script>
+document.querySelectorAll(".ema-label").forEach(label => {
+  label.addEventListener("click", function() {
+    const field = this.dataset.field;
+    document.querySelectorAll(`[data-field="${field}"]`).forEach(l => {
+      l.style.background = "var(--mp-surface-3)";
+      l.style.borderColor = "var(--mp-border)";
+      l.style.color = "var(--mp-text)";
+    });
+    this.style.background = "var(--mp-primary)";
+    this.style.borderColor = "var(--mp-primary)";
+    this.style.color = "#fff";
+    const val = this.dataset.value;
+    const rb = document.getElementById(`${field}_${val}`);
+    if (rb) rb.checked = true;
+  });
+});
+</script>

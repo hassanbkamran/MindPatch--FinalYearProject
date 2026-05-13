@@ -1,0 +1,38 @@
+<% content_for :title, "Edit Profile" %>
+
+<div style="max-width:500px;">
+  <h2 style="margin:0 0 1.5rem;font-size:1.5rem;font-weight:700;">Edit Profile</h2>
+  <div class="card">
+    <%= form_with url: user_show_path, method: :patch, local: true do |f| %>
+      <% if @user.errors.any? %>
+        <div class="flash-alert">
+          <% @user.errors.full_messages.each do |msg| %><div><%= msg %></div><% end %>
+        </div>
+      <% end %>
+      <div class="form-field" style="margin-bottom:1rem;">
+        <%= f.label :name, "Name" %>
+        <%= f.text_field :name, value: @user.name %>
+      </div>
+      <div class="form-field" style="margin-bottom:1rem;">
+        <%= f.label :email, "Email" %>
+        <%= f.email_field :email, value: @user.email %>
+      </div>
+      <div class="form-field" style="margin-bottom:1rem;">
+        <%= f.label :role, "Role" %>
+        <%= f.select :role, [["Frontend / Backend Developer","developer"],["Support Staff","support_staff"],["Researcher","researcher"],["Other","other"]], selected: @user.role %>
+      </div>
+      <div class="form-field" style="margin-bottom:1rem;">
+        <%= f.label :preference_intervention_type, "Preferred Interventions" %>
+        <%= f.select :preference_intervention_type, [["All","all"],["Breathing","breathing"],["Posture","posture"],["Meditation","meditation"],["Focus Music","focus_music"],["Mindfulness","mindfulness"]], selected: @user.preference_intervention_type %>
+      </div>
+      <div class="form-field" style="margin-bottom:1.5rem;">
+        <%= f.label :preference_break_duration, "Break reminder (minutes)" %>
+        <%= f.number_field :preference_break_duration, value: @user.preference_break_duration, min: 15, max: 90, step: 5 %>
+      </div>
+      <div style="display:flex;gap:0.75rem;">
+        <%= f.submit "Save Changes", class: "btn btn-primary" %>
+        <%= link_to "Cancel", user_show_path, class: "btn btn-ghost" %>
+      </div>
+    <% end %>
+  </div>
+</div>

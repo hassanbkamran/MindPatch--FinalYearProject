@@ -1,0 +1,361 @@
+<% content_for :title, "Live Monitoring – MindPatch" %>
+
+<div style="margin-bottom:1.5rem;display:flex;justify-content:space-between;align-items:center;">
+  <div>
+    <h1 style="margin:0;font-size:1.6rem;font-weight:800;">Live Cognitive Monitor</h1>
+    <p style="margin:0.25rem 0 0;color:var(--mp-text-muted);font-size:0.875rem;">
+      MindPatch AI analyses behavioural signals every 30 seconds
+    </p>
+  </div>
+  <% if @active_session %>
+    <div style="display:flex;gap:0.75rem;align-items:center;">
+      <span class="badge badge-green overload-pulse">● Recording</span>
+      <span class="badge <%= @agent_active ? 'badge-green' : 'badge-gray' %>">
+        <%= @agent_active ? '● Agent Active' : '○ Agent Inactive' %>
+      </span>
+      <%= link_to "End Session", work_session_path(@active_session), method: :delete, data: { turbo_method: :delete, turbo_confirm: "End this session?" }, class: "btn btn-danger" %>
+    </div>
+  <% else %>
+    <%= link_to "Start New Session", new_work_session_path, class: "btn btn-primary" %>
+  <% end %>
+</div>
+
+<% if @active_session %>
+  <%# Status panel %>
+  <div class="grid-3" style="margin-bottom:1.5rem;" id="status-cards">
+    <div class="stat-card" id="load-card">
+      <div class="stat-label">Cognitive Load</div>
+      <div class="stat-value" id="load-label" style="color:var(--mp-success);">—</div>
+      <div style="font-size:0.75rem;color:var(--mp-text-muted);" id="load-confidence"></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Workload Index</div>
+      <div class="stat-value" id="workload-value" style="color:var(--mp-warning);">—</div>
+      <div class="progress-bar" style="margin-top:0.5rem;">
+        <div class="progress-fill" id="workload-bar" style="width:0%;background:var(--mp-warning);"></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Session Duration</div>
+      <div class="stat-value" id="session-duration" style="color:var(--mp-primary);">
+        <%= @active_session.duration_minutes %> min
+      </div>
+      <div style="font-size:0.75rem;color:var(--mp-text-muted);">
+        Started <%= @active_session.started_at.strftime("%H:%M") %>
+      </div>
+    </div>
+  </div>
+
+  <%# Intervention overlay (hidden by default) %>
+  <div id="intervention-overlay" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.85);z-index:1000;display:none;align-items:center;justify-content:center;">
+    <div style="max-width:480px;width:90%;background:var(--mp-surface-2);border:2px solid var(--mp-primary);border-radius:16px;padding:2rem;text-align:center;">
+      <div style="font-size:2.5rem;margin-bottom:0.5rem;" id="intervention-icon">🧘</div>
+      <div style="font-size:1.1rem;font-weight:700;margin-bottom:0.5rem;color:var(--mp-primary);">Micro-Recovery Time</div>
+      <div style="font-size:1rem;font-weight:600;margin-bottom:1rem;" id="intervention-title"></div>
+      <div style="font-size:0.875rem;color:var(--mp-text-muted);line-height:1.7;margin-bottom:1.5rem;" id="intervention-description"></div>
+      <div id="countdown" style="font-size:2rem;font-weight:800;color:var(--mp-primary);margin-bottom:1rem;">30</div>
+      <button onclick="dismissIntervention()" class="btn btn-primary" style="width:100%;justify-content:center;">
+        Done ✓
+      </button>
+    </div>
+  </div>
+
+  <%# Feature input panel %>
+  <div class="grid-2" style="margin-bottom:1.5rem;">
+    <div class="card">
+      <div class="section-title">Behavioural Signal Inputs</div>
+      <p style="font-size:0.8rem;color:var(--mp-text-muted);margin-bottom:1rem;">
+        In a production deployment these values are captured automatically via the desktop agent.
+        Adjust them here to simulate different cognitive states.
+      </p>
+
+      <div id="feature-form" style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+        <div class="form-field">
+          <label>Typing Rate (WPM)</label>
+          <input type="number" id="f-typing" value="50" min="5" max="120">
+        </div>
+        <div class="form-field">
+          <label>Backspace Ratio</label>
+          <input type="number" id="f-backspace" value="0.08" min="0" max="0.5" step="0.01">
+        </div>
+        <div class="form-field">
+          <label>Inter-key Interval (ms)</label>
+          <input type="number" id="f-iki" value="190" min="80" max="600">
+        </div>
+        <div class="form-field">
+          <label>App Switches / Hour</label>
+          <input type="number" id="f-appsw" value="14" min="0" max="100">
+        </div>
+        <div class="form-field">
+          <label>IDE Focus Ratio (0–1)</label>
+          <input type="number" id="f-ide" value="0.70" min="0" max="1" step="0.05">
+        </div>
+        <div class="form-field">
+          <label>Session Duration (min)</label>
+          <input type="number" id="f-sessmin" value="45" min="1" max="240">
+        </div>
+        <div class="form-field">
+          <label>Context Switches / Hour</label>
+          <input type="number" id="f-ctxsw" value="10" min="0" max="80">
+        </div>
+        <div class="form-field">
+          <label>Meetings Today</label>
+          <input type="number" id="f-meetings" value="2" min="0" max="15">
+        </div>
+        <div class="form-field">
+          <label>Time Since Break (min)</label>
+          <input type="number" id="f-break" value="30" min="0" max="200">
+        </div>
+        <div class="form-field">
+          <label>Notifications Dismissed</label>
+          <input type="number" id="f-notif" value="3" min="0" max="30">
+        </div>
+      </div>
+
+      <div style="margin-top:1rem;display:flex;gap:0.75rem;">
+        <button onclick="runPrediction()" class="btn btn-primary" id="predict-btn">
+          🧠 Analyse Now
+        </button>
+        <button onclick="simulateOverload()" class="btn btn-ghost">
+          ⚠ Simulate Overload
+        </button>
+      </div>
+    </div>
+
+    <%# Event log %>
+    <div class="card">
+      <div class="section-title">Event Log</div>
+      <div id="event-log" style="max-height:400px;overflow-y:auto;">
+        <% @recent_events.each do |ev| %>
+          <div style="padding:0.6rem 0;border-bottom:1px solid var(--mp-border);font-size:0.8rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="badge badge-<%= ev.badge_color %>"><%= ev.label_name %></span>
+              <span style="color:var(--mp-text-muted);"><%= ev.triggered_at.strftime("%H:%M:%S") %></span>
+            </div>
+            <div style="margin-top:0.3rem;color:var(--mp-text-muted);">
+              Confidence: <%= (ev.confidence * 100).round %>% · Workload: <%= (ev.workload_index * 100).round %>%
+            </div>
+          </div>
+        <% end %>
+        <% if @recent_events.empty? %>
+          <div style="color:var(--mp-text-muted);text-align:center;padding:2rem;font-size:0.875rem;">
+            Awaiting first analysis…
+          </div>
+        <% end %>
+      </div>
+      <div style="margin-top:0.75rem;font-size:0.75rem;color:var(--mp-text-muted);text-align:center;" id="auto-scan-status">
+        Auto-scan every 30s · Next scan in <span id="next-scan">30</span>s
+      </div>
+    </div>
+  </div>
+
+<% else %>
+  <div class="card" style="text-align:center;padding:3rem;">
+    <div style="font-size:3rem;margin-bottom:1rem;">🔬</div>
+    <h2 style="margin:0 0 0.5rem;">No Active Session</h2>
+    <p style="color:var(--mp-text-muted);margin-bottom:1.5rem;">Start a work session to begin real-time cognitive load monitoring.</p>
+    <%= link_to "Start New Session →", new_work_session_path, class: "btn btn-primary" %>
+  </div>
+<% end %>
+
+<% if @active_session %>
+<script>
+const PREDICTIONS_URL  = "<%= predictions_path %>";
+const EVENTS_POLL_URL  = "<%= monitoring_events_path %>";
+const SESSION_START    = new Date("<%= @active_session.started_at.iso8601 %>");
+const CSRF_TOKEN       = document.querySelector('meta[name="csrf-token"]')?.content;
+
+let scanTimer    = 30;
+let countdownTimer = null;
+
+// Track which event IDs are already shown — prevents duplicates when the
+// browser scan and the server poll both see the same event.
+const seenEventIds = new Set([<%= @recent_events.map(&:id).join(",") %>]);
+let   lastSeenId   = <%= @recent_events.first&.id || 0 %>;
+
+const CATEGORY_ICONS = {
+  breathing: "💨", posture: "🪑", meditation: "🧘",
+  focus_music: "🎵", mindfulness: "🌿"
+};
+
+// ── Feature helpers ────────────────────────────────────────────────────────
+
+function getFeatures() {
+  const now = new Date();
+  return {
+    typing_rate_wpm:           parseFloat(document.getElementById("f-typing").value),
+    backspace_ratio:           parseFloat(document.getElementById("f-backspace").value),
+    inter_key_interval_ms:     parseFloat(document.getElementById("f-iki").value),
+    app_switches_per_hour:     parseFloat(document.getElementById("f-appsw").value),
+    ide_focus_ratio:           parseFloat(document.getElementById("f-ide").value),
+    session_duration_minutes:  parseFloat(document.getElementById("f-sessmin").value),
+    context_switches_per_hour: parseFloat(document.getElementById("f-ctxsw").value),
+    calendar_meetings_today:   parseFloat(document.getElementById("f-meetings").value),
+    time_since_break_minutes:  parseFloat(document.getElementById("f-break").value),
+    hour_of_day:               now.getHours(),
+    day_of_week:               now.getDay(),
+    scroll_speed_norm:         0.45,
+    mouse_velocity_norm:       0.45,
+    notification_dismissals:   parseFloat(document.getElementById("f-notif").value),
+  };
+}
+
+function simulateOverload() {
+  document.getElementById("f-typing").value   = 32;
+  document.getElementById("f-backspace").value = 0.23;
+  document.getElementById("f-iki").value       = 275;
+  document.getElementById("f-appsw").value     = 45;
+  document.getElementById("f-ide").value       = 0.28;
+  document.getElementById("f-sessmin").value   = 110;
+  document.getElementById("f-ctxsw").value     = 38;
+  document.getElementById("f-meetings").value  = 7;
+  document.getElementById("f-break").value     = 100;
+  document.getElementById("f-notif").value     = 12;
+  runPrediction();
+}
+
+// ── Browser prediction (form values → Flask → Rails) ──────────────────────
+
+async function runPrediction() {
+  const btn = document.getElementById("predict-btn");
+  btn.disabled  = true;
+  btn.textContent = "Analysing…";
+
+  try {
+    const resp = await fetch(PREDICTIONS_URL, {
+      method:  "POST",
+      headers: { "Content-Type": "application/json", "X-CSRF-Token": CSRF_TOKEN },
+      body:    JSON.stringify({ features: getFeatures() }),
+    });
+
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      console.warn("Prediction failed:", err.error || resp.status);
+      return;
+    }
+
+    const data = await resp.json();
+    // Mark this event as seen so the server poll doesn't duplicate it
+    if (data.event_id) seenEventIds.add(data.event_id);
+    if (data.event_id && data.event_id > lastSeenId) lastSeenId = data.event_id;
+
+    updateStatusCards(data);
+    addEventToLog(data);
+
+    if (data.label_id >= 1 && data.intervention) {
+      showIntervention(data.intervention);
+    }
+  } catch (e) {
+    console.error("runPrediction error:", e);
+  } finally {
+    btn.disabled    = false;
+    btn.textContent = "🧠 Analyse Now";
+  }
+}
+
+// ── Server poll — picks up agent events and any missed browser events ──────
+
+async function pollEvents() {
+  try {
+    const resp = await fetch(`${EVENTS_POLL_URL}?since_id=${lastSeenId}`, {
+      headers: { "X-CSRF-Token": CSRF_TOKEN },
+    });
+    if (!resp.ok) return;
+
+    const events = await resp.json();
+    // Oldest first so the log stays in chronological order (newest at top)
+    [...events].reverse().forEach(evt => {
+      if (seenEventIds.has(evt.id)) return;
+      seenEventIds.add(evt.id);
+      if (evt.id > lastSeenId) lastSeenId = evt.id;
+      updateStatusCards(evt);
+      addEventToLog(evt);
+    });
+  } catch (e) { /* ignore network errors */ }
+}
+
+// ── UI updates ─────────────────────────────────────────────────────────────
+
+function updateStatusCards(data) {
+  const colors = { 0: "var(--mp-success)", 1: "var(--mp-warning)", 2: "var(--mp-danger)" };
+
+  const loadLabel = document.getElementById("load-label");
+  loadLabel.textContent = data.label_name;
+  loadLabel.style.color = colors[data.label_id];
+
+  document.getElementById("load-confidence").textContent =
+    `Confidence: ${(data.confidence * 100).toFixed(1)}%`;
+
+  const wi = (data.workload_index * 100).toFixed(1);
+  document.getElementById("workload-value").textContent = wi + "%";
+  document.getElementById("workload-bar").style.width   = wi + "%";
+  document.getElementById("workload-bar").style.background = colors[data.label_id];
+
+  const mins = Math.round((Date.now() - SESSION_START) / 60000);
+  document.getElementById("session-duration").textContent = mins + " min";
+}
+
+function addEventToLog(data) {
+  const colors  = { 0: "green", 1: "yellow", 2: "red" };
+  const log     = document.getElementById("event-log");
+  const timeStr = data.triggered_at || new Date().toTimeString().slice(0, 8);
+
+  const empty = log.querySelector('[style*="Awaiting"]');
+  if (empty) empty.remove();
+
+  const el = document.createElement("div");
+  el.dataset.eventId = data.id || "";
+  el.style.cssText   = "padding:0.6rem 0;border-bottom:1px solid var(--mp-border);font-size:0.8rem;";
+  el.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span class="badge badge-${colors[data.label_id]}">${data.label_name}</span>
+      <span style="color:var(--mp-text-muted);">${timeStr}</span>
+    </div>
+    <div style="margin-top:0.3rem;color:var(--mp-text-muted);">
+      Confidence: ${(data.confidence * 100).toFixed(1)}% · Workload: ${(data.workload_index * 100).toFixed(1)}%
+    </div>
+  `;
+  log.prepend(el);
+}
+
+function showIntervention(iv) {
+  const overlay = document.getElementById("intervention-overlay");
+  document.getElementById("intervention-icon").textContent = CATEGORY_ICONS[iv.category] || "💡";
+  document.getElementById("intervention-title").textContent = iv.title;
+  document.getElementById("intervention-description").textContent = iv.description;
+  overlay.style.display = "flex";
+  startCountdown(iv.duration || 30);
+}
+
+function startCountdown(secs) {
+  let remaining = secs;
+  document.getElementById("countdown").textContent = remaining;
+  if (countdownTimer) clearInterval(countdownTimer);
+  countdownTimer = setInterval(() => {
+    remaining--;
+    document.getElementById("countdown").textContent = remaining;
+    if (remaining <= 0) { clearInterval(countdownTimer); dismissIntervention(); }
+  }, 1000);
+}
+
+function dismissIntervention() {
+  document.getElementById("intervention-overlay").style.display = "none";
+  if (countdownTimer) clearInterval(countdownTimer);
+}
+
+// ── Timers ─────────────────────────────────────────────────────────────────
+
+// Browser form auto-scan every 30 s
+setInterval(runPrediction, 30000);
+
+// Server poll every 5 s — shows agent events and any events from other tabs
+setInterval(pollEvents, 5000);
+
+// Countdown display
+setInterval(() => {
+  scanTimer = scanTimer <= 1 ? 30 : scanTimer - 1;
+  const el  = document.getElementById("next-scan");
+  if (el) el.textContent = scanTimer;
+}, 1000);
+</script>
+<% end %>

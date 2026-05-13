@@ -1,0 +1,41 @@
+<% content_for :title, "Sessions" %>
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+  <h2 style="margin:0;font-size:1.5rem;font-weight:700;">Work Sessions</h2>
+  <%= link_to "+ New Session", new_work_session_path, class: "btn btn-primary" %>
+</div>
+
+<div class="card">
+  <% if @sessions.any? %>
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th><th>Duration</th><th>Status</th>
+          <th>Overloads</th><th>Elevated</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @sessions.each do |s| %>
+          <tr>
+            <td><%= s.started_at.strftime("%d %b %Y, %H:%M") %></td>
+            <td><%= s.duration_minutes %> min</td>
+            <td>
+              <span class="badge <%= s.status == 'active' ? 'badge-green' : 'badge-gray' %>">
+                <%= s.status.capitalize %>
+              </span>
+            </td>
+            <td style="color:var(--mp-danger);font-weight:600;"><%= s.overload_count %></td>
+            <td style="color:var(--mp-warning);font-weight:600;"><%= s.elevated_count %></td>
+            <td>
+              <%= link_to "View", work_session_path(s), class: "btn btn-ghost", style: "padding:0.25rem 0.7rem;font-size:0.8rem;" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <div style="text-align:center;padding:2rem;color:var(--mp-text-muted);">
+      No sessions yet. <%= link_to "Start your first session", new_work_session_path, style: "color:var(--mp-primary);" %>
+    </div>
+  <% end %>
+</div>

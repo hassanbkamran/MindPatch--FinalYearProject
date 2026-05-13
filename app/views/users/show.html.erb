@@ -1,0 +1,47 @@
+<% content_for :title, "My Profile" %>
+
+<div style="max-width:600px;">
+  <h2 style="margin:0 0 1.5rem;font-size:1.5rem;font-weight:700;">⚙ Profile</h2>
+
+  <div class="card" style="margin-bottom:1.5rem;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+      <div>
+        <div style="font-size:1.4rem;font-weight:700;"><%= @user.name %></div>
+        <div style="color:var(--mp-text-muted);font-size:0.875rem;"><%= @user.email %></div>
+        <div style="margin-top:0.5rem;">
+          <span class="badge badge-indigo"><%= @user.role&.humanize %></span>
+        </div>
+      </div>
+      <%= link_to "Edit Profile", edit_user_path, class: "btn btn-ghost" %>
+    </div>
+    <hr style="border:none;border-top:1px solid var(--mp-border);margin:1rem 0;">
+    <div class="grid-3">
+      <div class="stat-card card-sm">
+        <div class="stat-value"><%= @user.work_sessions.count %></div>
+        <div class="stat-label">Sessions</div>
+      </div>
+      <div class="stat-card card-sm">
+        <div class="stat-value" style="color:var(--mp-danger);"><%= @user.total_overload_events %></div>
+        <div class="stat-label">Overloads</div>
+      </div>
+      <div class="stat-card card-sm">
+        <div class="stat-value" style="color:var(--mp-primary);"><%= @user.sus_score ? "#{@user.sus_score.round}" : "—" %></div>
+        <div class="stat-label">SUS Score</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Preferences</div>
+    <div style="display:flex;flex-direction:column;gap:0.75rem;">
+      <div style="display:flex;justify-content:space-between;">
+        <span style="color:var(--mp-text-muted);">Intervention type</span>
+        <span class="badge badge-indigo"><%= @user.preference_intervention_type&.humanize || "All" %></span>
+      </div>
+      <div style="display:flex;justify-content:space-between;">
+        <span style="color:var(--mp-text-muted);">Break reminder</span>
+        <span>Every <%= @user.preference_break_duration %> min</span>
+      </div>
+    </div>
+  </div>
+</div>
